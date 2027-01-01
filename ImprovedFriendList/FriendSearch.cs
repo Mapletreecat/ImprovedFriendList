@@ -9,6 +9,7 @@ using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.UI;
 using FFXIVClientStructs.FFXIV.Client.UI.Info;
 using FFXIVClientStructs.FFXIV.Component.GUI;
+using KamiToolKit.Core.Enums;
 using KamiToolKit.UI.Nodes.Components;
 using GameFramework = FFXIVClientStructs.FFXIV.Client.System.Framework.Framework;
 
@@ -23,7 +24,11 @@ internal sealed unsafe class FriendSearch : IDisposable
     private const string TurnOffTweak = "/tweaks disable SearchableFriendList";
 
     private static readonly Vector2 BoxPosition = new(5, 500);
-    private static readonly Vector2 BoxSize = new(300, 28);
+    private static readonly Vector2 BoxSize = new(210, 28);
+    private static readonly Vector2 ClearPosition = new(217, 502);
+    private static readonly Vector2 ClearSize = new(24, 24);
+    private static readonly Vector2 StatusPosition = new(248, 500);
+    private static readonly Vector2 StatusSize = new(150, 28);
 
     private readonly IDalamudPluginInterface _pluginInterface;
     private readonly ICommandManager _commands;
@@ -33,6 +38,10 @@ internal sealed unsafe class FriendSearch : IDisposable
     private readonly IPluginLog _log;
 
     private TextInputNode? _box;
+    private CircleButtonNode? _clear;
+    private StatusNode? _statusNode;
+    private LoadingStatus _status = new();
+    private int? _found;
     private string _search = string.Empty;
     private volatile bool _wanted;
     private volatile bool _checkTweak;
@@ -53,6 +62,8 @@ internal sealed unsafe class FriendSearch : IDisposable
 
     public string? Problem { get; private set; }
 
+    public Func<(int Loaded, int? Total)?>? Progress { get; set; }
+
     public void Set(bool on) => _wanted = on;
 
     public void Dispose()
@@ -68,8 +79,10 @@ internal sealed unsafe class FriendSearch : IDisposable
             return;
         Safely(() =>
         {
-            if (ListWatcher.FindList() is { } list)
-                RowSearch.Arrange(list, _search);
+            if (ListWatcher.FindList() is not { } list)
+                return;
+            RowSearch.Arrange(list, _search);
+            _found = list.GroupCount;
         });
     }
 
@@ -94,6 +107,14 @@ internal sealed unsafe class FriendSearch : IDisposable
 
         if (_box is not null && _keys[VirtualKey.CONTROL] && _keys[VirtualKey.F])
             Safely(FocusBox);
+        if (_statusNode is not null)
+            Safely(() => UpdateStatus((float)framework.UpdateDelta.TotalSeconds));
+    }
+
+    private void UpdateStatus(float seconds)
+    {
+        _status.Update(Progress?.Invoke(), ListWatcher.FindList()?.Count ?? 0, _search.Length == 0 ? null : _found, seconds);
+        _statusNode?.Show(_status);
     }
 
     private void TurnOn()
@@ -157,6 +178,7 @@ internal sealed unsafe class FriendSearch : IDisposable
             var changed = list.Changed;
             if (RowSearch.Arrange(list, _search))
                 list.Changed = changed;
+            _found = list.GroupCount;
         });
     }
 
@@ -171,19 +193,44 @@ internal sealed unsafe class FriendSearch : IDisposable
             Size = BoxSize,
             IsVisible = true,
             MaxCharacters = 60,
-            PlaceholderString = "Search...",
+            PlaceholderString = "Find a friend...",
             OnInputReceived = text => Safely(() => Search(text.ExtractText())),
         };
         _box.AttachNode(window);
+
+        _clear = new CircleButtonNode
+        {
+            Position = ClearPosition,
+            Size = ClearSize,
+            Icon = CircleButtonIcon.Cross,
+            IsVisible = false,
+            TextTooltip = "Clear the search",
+            OnClick = () => Safely(ClearSearch),
+        };
+        _clear.AttachNode(window);
+
+        _status = new LoadingStatus();
+        _statusNode = new StatusNode { Position = StatusPosition, Size = StatusSize, IsVisible = false };
+        _statusNode.AttachNode(window);
+    }
+
+    private void ClearSearch()
+    {
+        _box?.SetValueSilent(string.Empty);
+        Search(string.Empty);
     }
 
     private void RemoveBox()
     {
-        if (_box is not { } box)
-            return;
+        var (box, clear, status) = (_box, _clear, _statusNode);
         _box = null;
-        box.OnInputReceived = null;
-        box.Dispose();
+        _clear = null;
+        _statusNode = null;
+        if (box is not null)
+            box.OnInputReceived = null;
+        status?.Dispose();
+        clear?.Dispose();
+        box?.Dispose();
         Search(string.Empty);
     }
 
@@ -193,6 +240,10 @@ internal sealed unsafe class FriendSearch : IDisposable
         if (text == _search)
             return;
         _search = text;
+        if (text.Length == 0)
+            _found = null;
+        if (_clear is not null)
+            _clear.IsVisible = text.Length > 0;
         Refresh();
     }
 

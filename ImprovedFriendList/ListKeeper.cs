@@ -21,6 +21,8 @@ public sealed class ListKeeper(Func<GameList?> find, IFriendWindow window)
 
     public bool Holding { get; private set; }
 
+    public (int Loaded, int Total)? Progress => Holding ? (_loaded.Count, _count) : null;
+
     public void BeforeRequest(bool keep)
     {
         _candidate = 0;

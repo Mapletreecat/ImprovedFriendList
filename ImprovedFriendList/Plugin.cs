@@ -49,6 +49,7 @@ public sealed class Plugin : IAsyncDalamudPlugin
         _search.Set(config.SearchBar);
         _watcher = new ListWatcher(_pluginInterface.ConfigDirectory.FullName, _framework, _interop, _log) { Loaded = _search.Arrange };
         _watcher.Set(config.KeepVisible, config.Remember);
+        _search.Progress = () => _watcher.Progress;
         _fonts = new StyleFonts(_pluginInterface.UiBuilder, config.SizeOverride, MainWindow.Icons);
         _window = new MainWindow(config, () => _pluginInterface.SavePluginConfig(config), _watcher, _search, _fonts);
         _windowSystem.AddWindow(_window);

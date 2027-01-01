@@ -46,6 +46,18 @@ internal sealed unsafe class ListWatcher : IDisposable
     private bool _remember;
     private bool _tried;
 
+    public (int Loaded, int? Total)? Progress
+    {
+        get
+        {
+            if (!_keep)
+                return null;
+            if (_keeper.Progress is { } progress)
+                return progress;
+            return FindList() is { Complete: false, Count: > 0 } list ? (list.Count, null) : null;
+        }
+    }
+
     public Action? Loaded { get; set; }
 
     public ListWatcher(string folder, IFramework framework, IGameInteropProvider interop, IPluginLog log)

@@ -66,7 +66,7 @@ internal sealed class MainWindow : StyledWindow
         }
 
         var search = _config.SearchBar;
-        if (DrawSwitch("search", "Search bar", ref search, "Adds a search box to the friends window. Ctrl+F jumps to it. It also turns off Searchable Friend List in Simple Tweaks, which does the same."))
+        if (DrawSwitch("search", "Search bar", ref search, "Adds a search box and a loading counter to the friends window. Ctrl+F jumps to the box. It also turns off Searchable Friend List in Simple Tweaks, which does the same."))
         {
             _config.SearchBar = search;
             Changed();
