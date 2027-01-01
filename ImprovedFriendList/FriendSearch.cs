@@ -25,10 +25,10 @@ internal sealed unsafe class FriendSearch : IDisposable
 
     private static readonly Vector2 BoxPosition = new(5, 500);
     private static readonly Vector2 BoxSize = new(210, 28);
-    private static readonly Vector2 ClearPosition = new(217, 502);
-    private static readonly Vector2 ClearSize = new(24, 24);
-    private static readonly Vector2 StatusPosition = new(248, 500);
-    private static readonly Vector2 StatusSize = new(150, 28);
+    private static readonly Vector2 ClearPosition = new(190, 504);
+    private static readonly Vector2 ClearSize = new(20, 20);
+    private static readonly Vector2 StatusPosition = new(212, 500);
+    private static readonly Vector2 StatusSize = new(130, 28);
 
     private readonly IDalamudPluginInterface _pluginInterface;
     private readonly ICommandManager _commands;
@@ -210,7 +210,7 @@ internal sealed unsafe class FriendSearch : IDisposable
         _clear.AttachNode(window);
 
         _status = new LoadingStatus();
-        _statusNode = new StatusNode { Position = StatusPosition, Size = StatusSize, IsVisible = false };
+        _statusNode = new StatusNode(StatusSize) { Position = StatusPosition, IsVisible = false };
         _statusNode.AttachNode(window);
     }
 

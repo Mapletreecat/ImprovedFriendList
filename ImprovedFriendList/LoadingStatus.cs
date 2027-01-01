@@ -15,6 +15,8 @@ public sealed class LoadingStatus
 
     public string Text { get; private set; } = string.Empty;
 
+    public bool IsLoading { get; private set; }
+
     public float? Progress { get; private set; }
 
     public float Alpha { get; private set; }
@@ -40,6 +42,7 @@ public sealed class LoadingStatus
             {
                 Text = now.Total is { } total ? $"Loading {now.Loaded}/{total}" : $"Loading {now.Loaded}...";
                 Progress = now.Total is > 0 and var all ? float.Clamp((float)now.Loaded / all, 0, 1) : null;
+                IsLoading = true;
                 Alpha = 1;
                 return;
             }
@@ -52,6 +55,7 @@ public sealed class LoadingStatus
             _sinceEnd = 0;
             Text = $"Loaded {count}";
             Progress = last.Total is null ? null : 1;
+            IsLoading = true;
         }
         else if (_ending)
         {
@@ -63,6 +67,7 @@ public sealed class LoadingStatus
             _ending = false;
             Text = matches == 0 ? "None found" : $"{matches} found";
             Progress = null;
+            IsLoading = false;
             Alpha = 1;
             return;
         }
