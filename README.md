@@ -10,7 +10,7 @@ With this plugin, your friends just stay there while the game updates them.
 
 ## What gets updated?
 
-Everyone, but you won't see if friends on other Worlds are online. The game has its own button for that.
+Everyone, but you might not always see if friends on other Worlds are online. The game has its own button for that.
 
 ## Is it detectable?
 
