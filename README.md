@@ -4,14 +4,14 @@ Friend list improvements.
 
 ## How it works
 
-The game empties your friends list every time you open it, then loads it again 10 friends at a time.
+Every time you open your friends list, the game clears it and loads everyone again, 10 at a time.
 
-This plugin keeps your friends on screen and updates each one as the new information arrives.
+With this plugin, your friends just stay there while the game updates them.
 
 ## What gets updated?
 
-Everyone on your list, except the online status of friends on other Worlds. Use the game's own button for that.
+Everyone, but you won't see if friends on other Worlds are online. The game has its own button for that.
 
 ## Is it detectable?
 
-The plugin sends nothing to the server. The game sends its usual requests, and the plugin only changes what you see on your own screen, so there is nothing extra for the server to see.
+No, it doesn't send anything to the server. It only changes what you see on your screen.
