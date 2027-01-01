@@ -13,16 +13,18 @@ internal sealed class MainWindow : StyledWindow
     private readonly Configuration _config;
     private readonly Action _save;
     private readonly ListWatcher _watcher;
+    private readonly FriendSearch _search;
 
-    public MainWindow(Configuration config, Action save, ListWatcher watcher, StyleFonts fonts)
+    public MainWindow(Configuration config, Action save, ListWatcher watcher, FriendSearch search, StyleFonts fonts)
         : base("Improved Friend List", "ImprovedFriendList", Icon.UserBolt, Accent.Gold, fonts)
     {
         _config = config;
         _save = save;
         _watcher = watcher;
-        Size = new Vector2(300, 130);
+        _search = search;
+        Size = new Vector2(300, 155);
         SizeCondition = ImGuiCond.FirstUseEver;
-        MinimumSize = new Vector2(260, 110);
+        MinimumSize = new Vector2(260, 150);
     }
 
     protected override void DrawContents()
@@ -62,6 +64,13 @@ internal sealed class MainWindow : StyledWindow
                     _watcher.Forget();
             }
         }
+
+        var search = _config.SearchBar;
+        if (DrawSwitch("search", "Search bar", ref search, "Adds a search box to the friends window. Ctrl+F jumps to it. It also turns off Searchable Friend List in Simple Tweaks, which does the same."))
+        {
+            _config.SearchBar = search;
+            Changed();
+        }
     }
 
     private bool DrawSwitch(string id, string label, ref bool on, string tooltip)
@@ -78,6 +87,7 @@ internal sealed class MainWindow : StyledWindow
     {
         _save();
         _watcher.Set(_config.KeepVisible, _config.Remember);
+        _search.Set(_config.SearchBar);
     }
 
     private void DrawSettings()
@@ -94,13 +104,14 @@ internal sealed class MainWindow : StyledWindow
     private void DrawStatus()
     {
         Ui.BeginStatusBar();
-        var (text, color) = _watcher.Problem is { } problem ? (problem, Palette.Error)
-            : !_config.KeepVisible ? ("Turned off.", Palette.TextMuted)
+        var problem = _watcher.Problem ?? _search.Problem;
+        var (text, color) = problem is not null ? (problem, Palette.Error)
+            : !_config.KeepVisible && !_config.SearchBar ? ("Turned off.", Palette.TextMuted)
             : ("Turned on.", Palette.Success);
 
         Ui.StatusDot(color, false);
         ImGui.SameLine();
-        Ui.SmallText(Ui.Shorten(text, ImGui.GetContentRegionAvail().X), _watcher.Problem is null ? Palette.TextMuted : color);
+        Ui.SmallText(Ui.Shorten(text, ImGui.GetContentRegionAvail().X), problem is null ? Palette.TextMuted : color);
         Ui.Tooltip(text);
     }
 }

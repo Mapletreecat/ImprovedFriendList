@@ -12,5 +12,7 @@ public sealed class Configuration : IPluginConfiguration
 
     public bool Remember { get; set; } = true;
 
+    public bool SearchBar { get; set; } = true;
+
     public float? SizeOverride { get; set; }
 }

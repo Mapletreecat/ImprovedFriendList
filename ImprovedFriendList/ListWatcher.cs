@@ -14,7 +14,7 @@ namespace ImprovedFriendList;
 
 internal sealed unsafe class ListWatcher : IDisposable
 {
-    private const string CheckedGameVersion = "2026.11.25.0000.0000";
+    public const string CheckedGameVersion = "2026.11.25.0000.0000";
 
     private const int PageSize = 10;
 
@@ -45,6 +45,8 @@ internal sealed unsafe class ListWatcher : IDisposable
     private bool _keep;
     private bool _remember;
     private bool _tried;
+
+    public Action? Loaded { get; set; }
 
     public ListWatcher(string folder, IFramework framework, IGameInteropProvider interop, IPluginLog log)
     {
@@ -177,7 +179,7 @@ internal sealed unsafe class ListWatcher : IDisposable
         Apply();
     }
 
-    private GameList? FindList()
+    public static GameList? FindList()
     {
         var list = InfoProxyFriendList.Instance();
         var atk = RaptureAtkModule.Instance();
@@ -215,7 +217,10 @@ internal sealed unsafe class ListWatcher : IDisposable
                 _memory.Arrived(Character, start == 0, new ReadOnlySpan<byte>(page + PageEntries, PageSize * EntrySize));
         });
 
+        var holding = _keeper.Holding;
         _addPage!.Original(list, page);
+        if (holding && !_keeper.Holding)
+            Loaded?.Invoke();
         Safely(_keeper.AfterPage);
     }
 

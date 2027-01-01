@@ -1,5 +1,8 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Runtime.InteropServices;
+using System.Text;
 
 namespace ImprovedFriendList;
 
@@ -31,6 +34,21 @@ public sealed class ListState
         return -1;
     }
 
+    public ListState Arrange(IReadOnlyList<int> order, int shown) => new()
+    {
+        Count = Count,
+        Entries = Pick(Entries, order, GameList.EntrySize),
+        Numbers = Pick(Numbers, order, GameList.RowNumbers),
+        Texts = Pick(Texts, order, GameList.CopiedTexts.Length),
+        Notes = Pick(Notes, order, 1),
+        Times = Times,
+        GroupCount = shown,
+        GroupText = GroupText,
+    };
+
+    private static T[] Pick<T>(T[] from, IReadOnlyList<int> order, int size)
+        => [.. order.SelectMany(row => new ArraySegment<T>(from, row * size, size))];
+
     private int Number(int row) => BitConverter.ToUInt16(Entries, (row * GameList.EntrySize) + GameList.EntryNumber);
 
     public void Update(int row, ListState from, int fromRow)
@@ -54,6 +72,9 @@ public sealed unsafe class GameList(nint list, nint numbers, nint texts, Action<
     public const int EntryNumber = 0x24;
     public const int RowNumbers = 12;
 
+    private const int EntryGroup = 0x22;
+    private const int EntryName = 0x32;
+    private const int NameSize = 0x20;
     private const int RowTexts = 5;
     private const int NoteText = 3;
     private const int TotalNumber = 2400;
@@ -62,6 +83,7 @@ public sealed unsafe class GameList(nint list, nint numbers, nint texts, Action<
 
     private const int ListCount = 0x10;
     private const int ListEntries = 0xB0;
+    private const int ListFilter = 0xC0;
     private const int ListComplete = 0xC8;
     private const int ListLooksUpAccounts = 0xC9;
     private const int ListTimes = 0x37B0;
@@ -79,6 +101,17 @@ public sealed unsafe class GameList(nint list, nint numbers, nint texts, Action<
     public bool Complete => _list[ListComplete] != 0;
 
     public int GroupCount => Numbers[GroupNumber];
+
+    public int Filter => (sbyte)_list[ListFilter];
+
+    public int Group(int row) => Entries[(row * EntrySize) + EntryGroup];
+
+    public string Name(int row)
+    {
+        var name = new ReadOnlySpan<byte>(Entries + (row * EntrySize) + EntryName, NameSize);
+        var end = name.IndexOf((byte)0);
+        return Encoding.UTF8.GetString(end < 0 ? name : name[..end]);
+    }
 
     public (byte Numbers, byte Texts) Changed
     {

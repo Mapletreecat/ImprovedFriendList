@@ -13,6 +13,12 @@
         "requested": "[1.2.39, )",
         "resolved": "1.2.39",
         "contentHash": "fcFN01tDTIQqDuTwr1jUQK/geofiwjG5DycJQOnC72i1SsLAk1ELe+apBOuZ11UMQG8YKFZG1FgvjZPbqHyatg=="
+      },
+      "KamiToolKit": {
+        "type": "Direct",
+        "requested": "[3.0.79, )",
+        "resolved": "3.0.79",
+        "contentHash": "2DNOMCALsvSW9W2ESdyDaQIxb4x8l+DNWAIxUsw7k+C6NxoZ+EbJjQZcq5aLrfAH6QdraHcsqxyUXFPa2OYUMw=="
       }
     }
   }
