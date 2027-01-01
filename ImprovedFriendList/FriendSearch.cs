@@ -9,7 +9,6 @@ using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.UI;
 using FFXIVClientStructs.FFXIV.Client.UI.Info;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.Core.Enums;
 using KamiToolKit.UI.Nodes.Components;
 using GameFramework = FFXIVClientStructs.FFXIV.Client.System.Framework.Framework;
 
@@ -25,8 +24,6 @@ internal sealed unsafe class FriendSearch : IDisposable
 
     private static readonly Vector2 BoxPosition = new(5, 500);
     private static readonly Vector2 BoxSize = new(210, 28);
-    private static readonly Vector2 ClearPosition = new(190, 504);
-    private static readonly Vector2 ClearSize = new(20, 20);
     private static readonly Vector2 StatusPosition = new(212, 500);
     private static readonly Vector2 StatusSize = new(130, 28);
 
@@ -38,7 +35,6 @@ internal sealed unsafe class FriendSearch : IDisposable
     private readonly IPluginLog _log;
 
     private TextInputNode? _box;
-    private CircleButtonNode? _clear;
     private StatusNode? _statusNode;
     private LoadingStatus _status = new();
     private int? _found;
@@ -198,38 +194,19 @@ internal sealed unsafe class FriendSearch : IDisposable
         };
         _box.AttachNode(window);
 
-        _clear = new CircleButtonNode
-        {
-            Position = ClearPosition,
-            Size = ClearSize,
-            Icon = CircleButtonIcon.Cross,
-            IsVisible = false,
-            TextTooltip = "Clear the search",
-            OnClick = () => Safely(ClearSearch),
-        };
-        _clear.AttachNode(window);
-
         _status = new LoadingStatus();
         _statusNode = new StatusNode(StatusSize) { Position = StatusPosition, IsVisible = false };
         _statusNode.AttachNode(window);
     }
 
-    private void ClearSearch()
-    {
-        _box?.SetValueSilent(string.Empty);
-        Search(string.Empty);
-    }
-
     private void RemoveBox()
     {
-        var (box, clear, status) = (_box, _clear, _statusNode);
+        var (box, status) = (_box, _statusNode);
         _box = null;
-        _clear = null;
         _statusNode = null;
         if (box is not null)
             box.OnInputReceived = null;
         status?.Dispose();
-        clear?.Dispose();
         box?.Dispose();
         Search(string.Empty);
     }
@@ -242,8 +219,6 @@ internal sealed unsafe class FriendSearch : IDisposable
         _search = text;
         if (text.Length == 0)
             _found = null;
-        if (_clear is not null)
-            _clear.IsVisible = text.Length > 0;
         Refresh();
     }
 
