@@ -40,7 +40,7 @@ public sealed class LoadingStatus
             _gaveUp |= _sinceChange >= Patience;
             if (!_gaveUp)
             {
-                Text = now.Total is { } total ? $"Loading {now.Loaded}/{total}" : $"Loading {now.Loaded}...";
+                Text = now.Total is { } total ? $"Updating {now.Loaded}/{total}" : $"Loading {now.Loaded}...";
                 Progress = now.Total is > 0 and var all ? float.Clamp((float)now.Loaded / all, 0, 1) : null;
                 IsLoading = true;
                 Alpha = 1;
@@ -53,7 +53,7 @@ public sealed class LoadingStatus
             _ending = !_gaveUp && count > 0;
             _gaveUp = false;
             _sinceEnd = 0;
-            Text = $"Loaded {count}";
+            Text = last.Total is null ? $"Loaded {count}" : $"Updated {count}";
             Progress = last.Total is null ? null : 1;
             IsLoading = true;
         }
